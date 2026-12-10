@@ -1,11 +1,14 @@
-"""Construye data/data.json a partir de los reportes de Salesforce descargados.
+"""Construye los datos de las dos páginas a partir del reporte de Salesforce.
 
-Uso: python scripts/build_data.py <carpeta_con_xlsx> [salida.json]
+Uso: python scripts/build_data.py <carpeta_con_xlsx>
 
-- Reporte principal (obligatorio): "Reporte efectividad histórica de medios-*.xlsx"
-  (hoja "Data Source", encabezados en la fila 7, última fila "Totals").
-- Reporte de errores (opcional): el de "Journeys profundización". Si existe, aporta
-  códigos de error de WhatsApp y, si los trae, aperturas/clics únicos y bajas de email.
+Entrada: "Productiva Automatización reportes-*.xlsx" (hoja "Data Source", encabezados en la
+fila que empieza por "Journey Name", última fila "Totals"). Trae aperturas/clics únicos, bajas
+y una fila por cada motivo de fallo de WhatsApp.
+
+Salidas:
+  data/data.json         versión del equipo (banca productiva, todo el año)
+  companero/index.html   HTML original del compañero con sus journeys, datos al día
 """
 import json
 import re
@@ -18,11 +21,11 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 CFG = json.loads((ROOT / "config" / "alcance.json").read_text(encoding="utf-8"))
+COMP = json.loads((ROOT / "config" / "companero.json").read_text(encoding="utf-8"))
 
 
 def norm(s):
-    s = unicodedata.normalize("NFKD", str(s)).encode("ascii", "ignore").decode().lower()
-    return s
+    return unicodedata.normalize("NFKD", str(s)).encode("ascii", "ignore").decode().lower()
 
 
 def tokens(s):
@@ -35,8 +38,19 @@ def clean(s):
     return re.sub(r"\s+", " ", str(s)).strip()
 
 
+def raw(s):
+    return "" if s is None or (isinstance(s, float) and pd.isna(s)) else str(s)
+
+
+def num(v):
+    try:
+        f = float(v)
+        return 0.0 if pd.isna(f) else f
+    except (TypeError, ValueError):
+        return 0.0
+
+
 def classify(journey):
-    """Devuelve el segmento de banca productiva o None si no aplica."""
     if journey in CFG["excluir_journeys"]:
         return None
     t = tokens(journey)
@@ -57,144 +71,127 @@ def newest(folder, pattern):
     return max(files, key=lambda p: p.stat().st_mtime) if files else None
 
 
-def num(v):
-    try:
-        f = float(v)
-        return 0.0 if pd.isna(f) else f
-    except (TypeError, ValueError):
-        return 0.0
-
-
-def read_main(path):
-    head = pd.read_excel(path, header=None, nrows=6)
-    info = {str(head.iloc[i, 0]).rstrip(":"): str(head.iloc[i, 1]) for i in range(len(head)) if pd.notna(head.iloc[i, 0])}
-    hdr = pd.read_excel(path, header=None, nrows=15)
-    hrow = next(i for i in range(len(hdr)) if str(hdr.iloc[i, 0]).strip() == "Send Date")
+def read_report(path):
+    head = pd.read_excel(path, header=None, nrows=15)
+    info = {str(head.iloc[i, 0]).rstrip(":"): str(head.iloc[i, 1]) for i in range(6) if pd.notna(head.iloc[i, 0])}
+    hrow = next(i for i in range(len(head)) if str(head.iloc[i, 0]).strip() == "Journey Name")
     df = pd.read_excel(path, header=hrow)
-    totals = df[df["Send Date"].astype(str).str.strip() == "Totals"]
+    totals = df[df["Journey Name"].astype(str).str.strip() == "Totals"]
     df = df[pd.to_datetime(df["Send Date"], errors="coerce").notna()].copy()
     df["Send Date"] = pd.to_datetime(df["Send Date"])
     return df, info, totals
 
 
-def build_rows(df):
-    rows, skipped = [], {}
+def parse(df):
+    """Una fila por (journey, versión, actividad, contenido, canal, fecha) + lista de errores WA."""
+    acc, errors = {}, []
     for _, r in df.iterrows():
-        j = clean(r["Journey Name"])
-        seg = classify(j)
-        if not seg:
-            skipped[j] = skipped.get(j, 0) + 1
-            continue
+        jraw = raw(r["Journey Name"])
+        jid = raw(r["Journey ID"])
         date = r["Send Date"].strftime("%Y-%m-%d")
-        base = {"j": j, "seg": seg, "id": "", "date": date, "subject": ""}
-        wa = clean(r["WhatsApp Content Name"])
-        if wa and (num(r["WhatsApp Sends"]) or num(r["WhatsApp Deliveries"])):
-            b = int(num(r["WhatsApp Bounces"]))
-            rows.append({**base, "ch": "WhatsApp", "name": wa, "activity": wa,
-                         "s": int(num(r["WhatsApp Sends"])), "d": int(num(r["WhatsApp Deliveries"])),
-                         "o": int(num(r["WhatsApp Opens"])), "c": 0, "u": 0, "b": b, "f": b, "ns": 0})
-        em = clean(r["Email Content Name"])
-        if em and (num(r["Email Sends"]) or num(r["Email Deliveries"])):
-            d = int(num(r["Email Deliveries"]))
-            rows.append({**base, "ch": "Email", "name": em, "activity": em,
-                         "s": int(num(r["Email Sends"])), "d": d,
-                         "o": int(round(num(r["Email Open Rate"]) * d)),
-                         "ot": int(num(r["Email Total Opens"])),
-                         "c": int(round(num(r["Email Click Rate"]) * d)), "u": 0,
-                         "b": int(num(r["Email Bounces"])), "bh": int(num(r["Email Bounces - Hard"])),
-                         "bs": int(num(r["Email Bounces - Soft"])), "f": 0, "ns": 0, "est": 1})
-    return rows, skipped
+        common = {"jraw": jraw, "j": clean(jraw), "id": jid, "ver": clean(r["Journey Version"]),
+                  "activity": raw(r["Journey Activity Name"]), "date": date, "wd": clean(r["Send Weekday"]),
+                  "aud": clean(r["Audience Name"]), "camp": clean(r["Campaign"])}
+        wa = raw(r["WhatsApp Content Name"])
+        em = raw(r["Email Content Name"])
+        if wa.strip():
+            reason = clean(r["WhatsApp Failure Reason"])
+            key = ("WhatsApp", jid, common["ver"], common["activity"], wa, date)
+            row = acc.setdefault(key, {**common, "ch": "WhatsApp", "name": wa, "subject": "",
+                                       "s": 0, "d": 0, "o": 0, "c": 0, "u": 0, "b": 0, "f": 0, "ns": 0})
+            if reason:
+                b, f, ns = int(num(r["WhatsApp Bounces"])), int(num(r["WhatsApp Bounce - Failures"])), int(num(r["WhatsApp Bounce - Not Sent"]))
+                row["b"] += b; row["f"] += f; row["ns"] += ns
+                m = re.match(r"(\d{5,6})", reason)
+                errors.append({"jraw": jraw, "j": common["j"], "id": jid, "name": wa, "date": date,
+                               "code": m.group(1) if m else "N/A", "reason": reason, "b": b, "f": f, "ns": ns})
+            else:
+                row["s"] += int(num(r["WhatsApp Sends"])); row["d"] += int(num(r["WhatsApp Deliveries"]))
+                row["o"] += int(num(r["WhatsApp Opens"])); row["b"] += int(num(r["WhatsApp Bounces"]))
+        elif em.strip():
+            key = ("Email", jid, common["ver"], common["activity"], em, date)
+            row = acc.setdefault(key, {**common, "ch": "Email", "name": em, "subject": raw(r["Email Subject"]),
+                                       "s": 0, "d": 0, "o": 0, "c": 0, "u": 0, "b": 0, "f": 0, "ns": 0})
+            row["s"] += int(num(r["Email Sends"])); row["d"] += int(num(r["Email Deliveries"]))
+            row["o"] += int(num(r["Email Unique Opens"])); row["c"] += int(num(r["Email Unique Clicks"]))
+            row["u"] += int(num(r["Email Unique Unsubscribes"])); row["b"] += int(num(r["Email Bounces"]))
+    return list(acc.values()), errors
 
 
-def find_col(cols, *pats):
-    for c in cols:
-        n = norm(c)
-        if all(re.search(p, n) for p in pats):
-            return c
-    return None
-
-
-def read_errors(path, rows):
-    """Lector flexible del reporte de tu compañero. Ajustar cuando tengamos el formato exacto."""
-    raw = pd.read_excel(path, header=None, nrows=20)
-    hrow = next((i for i in range(len(raw)) if any("journey" in norm(x) for x in raw.iloc[i].tolist())), 0)
-    df = pd.read_excel(path, header=hrow)
-    df = df[~df.iloc[:, 0].astype(str).str.strip().str.lower().isin(["total", "totals"])]
-    cols = list(df.columns)
-    c_j = find_col(cols, "journey", "name") or find_col(cols, "journey")
-    c_date = find_col(cols, "send", "date") or find_col(cols, "fecha")
-    c_wa = find_col(cols, "whatsapp", "content")
-    c_em = find_col(cols, "email", "content")
-    c_reason = find_col(cols, "error") or find_col(cols, "reason") or find_col(cols, "motivo")
-    c_bounce = find_col(cols, "whatsapp", "bounce") or find_col(cols, "whatsapp", "fail")
-    c_uo = find_col(cols, "unique", "open")
-    c_uc = find_col(cols, "unique", "click")
-    c_un = find_col(cols, "unsub")
-    errors, uniq, has_unsub = [], {}, False
-    for _, r in df.iterrows():
-        j = clean(r[c_j]) if c_j else ""
-        date = pd.to_datetime(r[c_date], errors="coerce").strftime("%Y-%m-%d") if c_date and pd.notna(pd.to_datetime(r[c_date], errors="coerce")) else ""
-        if c_wa and c_reason and clean(r[c_wa]):
-            reason = clean(r[c_reason])
-            m = re.match(r"(\d{5,6})", reason)
-            if m and num(r[c_bounce] if c_bounce else 0):
-                errors.append({"j": j, "id": "", "name": clean(r[c_wa]), "date": date, "code": m.group(1),
-                               "reason": reason, "b": int(num(r[c_bounce])), "f": int(num(r[c_bounce])), "ns": 0})
-        if c_em and clean(r[c_em]):
-            key = (j, clean(r[c_em]), date)
-            u = uniq.setdefault(key, {})
-            if c_uo: u["o"] = int(num(r[c_uo]))
-            if c_uc: u["c"] = int(num(r[c_uc]))
-            if c_un: u["u"] = int(num(r[c_un])); has_unsub = True
-    for r in rows:
-        u = uniq.get((r["j"], r["name"], r["date"])) if r["ch"] == "Email" else None
-        if u:
-            r.update(u)
-            r.pop("est", None)
-    return errors, has_unsub, {"journey": c_j, "fecha": c_date, "wa": c_wa, "motivo": c_reason, "rebotes": c_bounce,
-                               "aperturas_unicas": c_uo, "clics_unicos": c_uc, "bajas": c_un}
+def build_companero(rows, errors, info):
+    """Mismo esquema de datos que usaba el HTML original (DATA / ERR)."""
+    ids = {k.upper(): v for k, v in COMP["journeys"].items()}
+    keep = lambda x: x["id"].upper() in ids
+    data = [{"j": ids[x["id"].upper()], "ch": x["ch"], "name": x["name"], "id": x["id"], "date": x["date"],
+             "activity": x["activity"], "subject": x["subject"], "s": x["s"], "d": x["d"], "o": x["o"],
+             "c": x["c"], "u": x["u"], "b": x["b"], "f": x["f"] if x["ch"] == "WhatsApp" else 0, "ns": x["ns"]}
+            for x in rows if keep(x) and (x["s"] or x["d"])]
+    err = [{"j": ids[e["id"].upper()], "id": e["id"], "name": e["name"], "date": e["date"], "code": e["code"],
+            "reason": e["reason"], "b": e["b"], "f": e["f"], "ns": e["ns"]} for e in errors if keep(e) and e["code"] != "N/A"]
+    tpl = (ROOT / "templates" / "companero_original.html").read_text(encoding="utf-8")
+    start = tpl.index("<script>const DATA=")
+    end = tpl.index("\n", start)
+    js = lambda o: json.dumps(o, ensure_ascii=False).replace("</", "<\\/")
+    tpl = tpl[:start] + f"<script>const DATA={js(data)};const ERR={js(err)};" + tpl[end:]
+    note = (f'<p class="muted" style="font-size:12px">Datos actualizados automáticamente desde Salesforce: '
+            f'{info.get("Date/Time Generated(UTC)", "")} UTC · <a href="../">Ir a la versión del equipo →</a></p>')
+    tpl = tpl.replace("</header>", note + "</header>", 1)
+    out = ROOT / "companero" / "index.html"
+    out.parent.mkdir(exist_ok=True)
+    out.write_text(tpl, encoding="utf-8")
+    return len(data), len(err)
 
 
 def main():
     folder = sys.argv[1] if len(sys.argv) > 1 else "raw"
-    out = Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / "data" / "data.json"
-    main_file = newest(folder, CFG["patron_reporte_principal"])
-    if not main_file:
-        sys.exit(f"No se encontró el reporte principal en {folder}")
-    df, info, totals = read_main(main_file)
-    rows, skipped = build_rows(df)
+    src = newest(folder, CFG["patron_reporte_principal"])
+    if not src:
+        sys.exit(f"No se encontró '{CFG['patron_reporte_principal']}' en {folder}")
+    df, info, totals = read_report(src)
+    rows, errors = parse(df)
 
-    # Control: la suma del archivo completo debe cuadrar con la fila Totals de Salesforce.
     checks = {}
     if len(totals):
         t = totals.iloc[0]
-        for col in ["WhatsApp Sends", "WhatsApp Deliveries", "Email Sends", "Email Deliveries"]:
+        for col in ["Email Sends", "Email Deliveries", "Email Unique Opens", "WhatsApp Sends", "WhatsApp Deliveries", "WhatsApp Bounces"]:
             checks[col] = {"archivo": int(df[col].fillna(0).sum()), "totals": int(num(t[col]))}
 
-    err_file = newest(folder, CFG["patron_reporte_errores"])
-    errors, has_unsub, err_cols = [], False, None
-    if err_file:
-        errors, has_unsub, err_cols = read_errors(err_file, rows)
+    comp = build_companero(rows, errors, info)
 
-    rows.sort(key=lambda r: (r["date"], r["j"], r["ch"], r["name"]), reverse=True)
+    team, skipped = [], set()
+    for x in rows:
+        seg = classify(x["j"])
+        if not seg:
+            skipped.add(x["j"]); continue
+        if not (x["s"] or x["d"] or x["b"]):
+            continue
+        y = {k: v for k, v in x.items() if k != "jraw"}
+        y["seg"] = seg
+        team.append(y)
+    team_keys = {(x["id"], x["name"], x["date"]) for x in team}
+    team_err = [{k: v for k, v in e.items() if k != "jraw"} for e in errors
+                if (e["id"], e["name"], e["date"]) in team_keys and e["code"] != "N/A"]
+    team.sort(key=lambda r: (r["date"], r["j"], r["ch"], r["name"]), reverse=True)
+
     meta = {
         "generado": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
-        "reporte": main_file.name,
+        "reporte": src.name,
         "salesforce_generado": info.get("Date/Time Generated(UTC)", ""),
         "rango_reporte": info.get("Date Range", ""),
         "filas_archivo": int(len(df)),
-        "filas_productiva": len(rows),
-        "fecha_min": min(r["date"] for r in rows) if rows else "",
-        "fecha_max": max(r["date"] for r in rows) if rows else "",
+        "filas_productiva": len(team),
+        "fecha_min": min((r["date"] for r in team), default=""),
+        "fecha_max": max((r["date"] for r in team), default=""),
         "conciliacion": checks,
-        "reporte_errores": err_file.name if err_file else None,
-        "columnas_errores": err_cols,
-        "hasErrors": bool(errors),
-        "hasUnsubs": has_unsub,
+        "reporte_errores": src.name,
+        "hasErrors": bool(team_err),
+        "hasUnsubs": True,
         "journeys_excluidos": len(skipped),
+        "companero": {"filas": comp[0], "errores": comp[1]},
     }
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps({"meta": meta, "rows": rows, "errors": errors}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    out = ROOT / "data" / "data.json"
+    out.parent.mkdir(exist_ok=True)
+    out.write_text(json.dumps({"meta": meta, "rows": team, "errors": team_err}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(json.dumps(meta, ensure_ascii=False, indent=1))
     bad = [k for k, v in checks.items() if v["archivo"] != v["totals"]]
     if bad:

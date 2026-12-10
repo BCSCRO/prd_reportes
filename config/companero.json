@@ -1,0 +1,9 @@
+{
+  "_comentario": "Página original del compañero: mismos journeys (Journey ID) que él filtró en Salesforce, con la etiqueta corta que usaba. Agrega o quita IDs para cambiar el alcance de esa página.",
+  "journeys": {
+    "8B3B6E2A-3454-4F01-8D30-1ABF7742CEB4": "BREB",
+    "5B9B520F-2DCC-43D6-A1F9-F3E810862E7C": "BAU",
+    "46EE088E-4C92-4995-BD7E-A895DFADE104": "PYM",
+    "2A170EC1-CDD7-489F-9C88-A15B929CBEF4": "PAM"
+  }
+}

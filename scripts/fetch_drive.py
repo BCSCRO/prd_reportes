@@ -26,7 +26,7 @@ def main():
     folder = os.environ["GDRIVE_FOLDER_ID"]
     OUT.mkdir(exist_ok=True)
     found_main = False
-    for key in ("patron_reporte_principal", "patron_reporte_errores"):
+    for key in ("patron_reporte_principal",):
         pattern = CFG[key].replace("'", "\\'")
         res = drive.files().list(
             q=f"'{folder}' in parents and name contains '{pattern}' and trashed = false",

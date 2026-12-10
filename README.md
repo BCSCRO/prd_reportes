@@ -2,7 +2,7 @@
 
 Tablero de rendimiento de medios directos (WhatsApp y Email) de Salesforce Marketing Cloud para banca productiva (MIC, PYM, PRD) de Banco Caja Social. Se actualiza solo, todos los días.
 
-**Tablero:** https://bcscro.github.io/informes-medios-directos/
+**Tablero:** https://bcscro.github.io/prd_reportes/  ·  versión original: https://bcscro.github.io/prd_reportes/companero/
 
 > ⚠️ El repo y la página son públicos (GitHub gratuito). Contienen datos agregados de envíos, sin datos de clientes. Comparte el enlace solo internamente.
 
@@ -10,7 +10,7 @@ Tablero de rendimiento de medios directos (WhatsApp y Email) de Salesforce Marke
 
 | Paso | Qué pasa | Dónde |
 |---|---|---|
-| 1 | Salesforce deja el reporte diario "Reporte efectividad histórica de medios" en la carpeta **SALESFORCE** de Drive (≈7:10 a. m.) | Salesforce → Drive |
+| 1 | Salesforce deja el reporte diario "Productiva Automatización reportes" en la carpeta **SALESFORCE** de Drive (≈7:10 a. m.) | Salesforce → Drive |
 | 2 | A las 8:20 a. m. GitHub Actions descarga el reporte más reciente | `scripts/fetch_drive.py` |
 | 3 | Filtra banca productiva, calcula métricas y valida contra la fila *Totals* | `scripts/build_data.py` → `data/data.json` |
 | 4 | Si hay datos nuevos, hace commit y GitHub Pages publica | `.github/workflows/actualizar-datos.yml` |
@@ -42,8 +42,8 @@ Las reglas están en `config/alcance.json`:
 |---|---|
 | WhatsApp envíos, entregas, lecturas, rebotes | Reporte diario (dato directo) |
 | Email envíos, entregas, rebotes (duros/blandos) | Reporte diario (dato directo) |
-| Email aperturas y clics únicos | Tasa × entregas (estimado); se reemplaza por el dato real si llega el reporte complementario |
-| Códigos de error WhatsApp, bajas email | Reporte complementario ("Journeys profundización"), pendiente de programar |
+| Email aperturas, clics únicos y bajas | Reporte diario (dato directo, acumulado a la fecha) |
+| Códigos de error WhatsApp | Reporte diario (una fila por motivo de fallo) |
 
 ## Correr localmente
 
@@ -54,3 +54,10 @@ python -m http.server 8000   # abrir http://localhost:8000
 ```
 
 Tablero original: diseño del equipo CRO (Tablero Financiero V2.0).
+
+## Páginas
+
+| Página | Ruta | Alcance |
+|---|---|---|
+| Versión del equipo | `/` | Toda banca productiva, todo el año, filtros de mes y segmento |
+| Versión original del compañero | `/companero/` | Su HTML sin cambios, con los journeys de `config/companero.json`, datos al día |
