@@ -8,7 +8,9 @@ y una fila por cada motivo de fallo de WhatsApp.
 
 Salidas:
   data/data.json         versión del equipo (banca productiva, todo el año)
-  companero/index.html   HTML original del compañero con sus journeys, datos al día
+  data/companero.json    datos para la página original del compañero (companero/index.html)
+
+En producción esto lo hace apps-script/Code.gs; este script sirve para correrlo localmente.
 """
 import json
 import re
@@ -35,7 +37,8 @@ def tokens(s):
 def clean(s):
     if s is None or (isinstance(s, float) and pd.isna(s)):
         return ""
-    return re.sub(r"\s+", " ", str(s)).strip()
+    s = re.sub(r"\s+", " ", str(s)).strip()
+    return "" if s.lower() == "n/a" else s
 
 
 def raw(s):
@@ -128,17 +131,10 @@ def build_companero(rows, errors, info):
             for x in rows if keep(x) and (x["s"] or x["d"])]
     err = [{"j": ids[e["id"].upper()], "id": e["id"], "name": e["name"], "date": e["date"], "code": e["code"],
             "reason": e["reason"], "b": e["b"], "f": e["f"], "ns": e["ns"]} for e in errors if keep(e) and e["code"] != "N/A"]
-    tpl = (ROOT / "templates" / "companero_original.html").read_text(encoding="utf-8")
-    start = tpl.index("<script>const DATA=")
-    end = tpl.index("\n", start)
-    js = lambda o: json.dumps(o, ensure_ascii=False).replace("</", "<\\/")
-    tpl = tpl[:start] + f"<script>const DATA={js(data)};const ERR={js(err)};" + tpl[end:]
-    note = (f'<p class="muted" style="font-size:12px">Datos actualizados automáticamente desde Salesforce: '
-            f'{info.get("Date/Time Generated(UTC)", "")} UTC · <a href="../">Ir a la versión del equipo →</a></p>')
-    tpl = tpl.replace("</header>", note + "</header>", 1)
-    out = ROOT / "companero" / "index.html"
-    out.parent.mkdir(exist_ok=True)
-    out.write_text(tpl, encoding="utf-8")
+    out = ROOT / "data" / "companero.json"
+    out.write_text(json.dumps({"meta": {"generado": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+                                        "salesforce_generado": info.get("Date/Time Generated(UTC)", "")},
+                               "DATA": data, "ERR": err}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return len(data), len(err)
 
 
