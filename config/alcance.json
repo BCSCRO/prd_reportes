@@ -1,0 +1,14 @@
+{
+  "_comentario": "Reglas para decidir qué journeys son de Banca productiva. Se comparan contra las palabras del nombre del journey (separadas por _ - espacio). Edita y haz commit: el próximo proceso diario las aplica.",
+  "segmentos_naming": {
+    "mic": "MIC",
+    "pym": "PYM",
+    "prd": "PRD"
+  },
+  "palabras_legacy": ["micro", "microcredito", "microempresarios", "empresarios", "emp", "pymes", "pyme", "cmi", "equipemos", "equipamos", "siigo", "negocio"],
+  "excluir_si_contiene": ["per", "pen", "pensionados", "personas"],
+  "incluir_journeys": [],
+  "excluir_journeys": [],
+  "patron_reporte_principal": "Reporte efectividad histórica de medios",
+  "patron_reporte_errores": "Journeys profundiz"
+}
