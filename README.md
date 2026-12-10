@@ -2,62 +2,55 @@
 
 Tablero de rendimiento de medios directos (WhatsApp y Email) de Salesforce Marketing Cloud para banca productiva (MIC, PYM, PRD) de Banco Caja Social. Se actualiza solo, todos los días.
 
-**Tablero:** https://bcscro.github.io/prd_reportes/  ·  versión original: https://bcscro.github.io/prd_reportes/companero/
+| Página | Enlace | Alcance |
+|---|---|---|
+| Versión del equipo | https://bcscro.github.io/prd_reportes/ | Toda banca productiva, todo el año, filtros de mes y segmento |
+| Versión original del compañero | https://bcscro.github.io/prd_reportes/companero/ | Su HTML sin cambios, con los journeys de `config/companero.json` |
 
-> ⚠️ El repo y la página son públicos (GitHub gratuito). Contienen datos agregados de envíos, sin datos de clientes. Comparte el enlace solo internamente.
+> ⚠️ El repo y las páginas son públicos (GitHub gratuito). Contienen datos agregados de envíos, sin datos de clientes. Comparte los enlaces solo internamente.
 
 ## Cómo funciona
 
 | Paso | Qué pasa | Dónde |
 |---|---|---|
-| 1 | Salesforce deja el reporte diario "Productiva Automatización reportes" en la carpeta **SALESFORCE** de Drive (≈7:10 a. m.) | Salesforce → Drive |
-| 2 | A las 8:20 a. m. GitHub Actions descarga el reporte más reciente | `scripts/fetch_drive.py` |
-| 3 | Filtra banca productiva, calcula métricas y valida contra la fila *Totals* | `scripts/build_data.py` → `data/data.json` |
-| 4 | Si hay datos nuevos, hace commit y GitHub Pages publica | `.github/workflows/actualizar-datos.yml` |
-| 5 | El tablero (`index.html`) lee `data/data.json` | Navegador |
+| 1 | Salesforce deja a diario "Productiva Automatización reportes" en la carpeta **SALESFORCE** de Drive | Salesforce → Drive |
+| 2 | A las 8 a. m. (Bogotá) Apps Script toma el archivo más reciente, lo lee y calcula las métricas | `apps-script/Code.gs` |
+| 3 | Valida contra la fila *Totals* y sube `data/data.json` y `data/companero.json` al repo | API de GitHub |
+| 4 | GitHub Pages publica; las páginas leen esos JSON | `index.html`, `companero/index.html` |
 
-## Configuración única (una vez)
+## Configuración única (sin Google Cloud ni facturación)
 
-1. **Cuenta de servicio de Google**
-   - En https://console.cloud.google.com crea un proyecto (por ejemplo `medios-directos`) con la cuenta dueña de la carpeta (`datacrobcs@gmail.com`).
-   - Activa **Google Drive API** (APIs y servicios → Biblioteca).
-   - En IAM → Cuentas de servicio → *Crear cuenta de servicio* (sin roles). Luego, en *Claves* → *Agregar clave* → JSON. Se descarga un archivo.
-2. **Compartir la carpeta**: en Drive, comparte la carpeta **SALESFORCE** con el correo de la cuenta de servicio (`…@….iam.gserviceaccount.com`) como **Lector**.
-3. **GitHub** (repo → Settings):
-   - *Secrets and variables → Actions → Secrets*: nuevo secreto `GDRIVE_SA_JSON` con **todo el contenido** del archivo JSON.
-   - *Secrets and variables → Actions → Variables*: nueva variable `GDRIVE_FOLDER_ID` = `1uYu52e5FqwnHL1vUeN3shYu2e0lovq9A`.
-   - *Pages*: Source = *Deploy from a branch*, rama `main`, carpeta `/ (root)`.
-4. Prueba: *Actions → Actualizar datos diarios → Run workflow*.
+1. **Token de GitHub**: github.com → Settings → Developer settings → *Fine-grained tokens* → Generate.
+   Repository access: *Only select repositories* → `prd_reportes`. Permissions → Repository → **Contents: Read and write**. Copia el token.
+2. **Apps Script**: entra a https://script.google.com con la cuenta que ve la carpeta SALESFORCE → *Nuevo proyecto* → nómbralo `Informes Journeys`.
+   - Pega el contenido de `apps-script/Code.gs` en `Código.gs`.
+   - *Servicios* (+) → **Drive API** → Agregar.
+   - ⚙️ Configuración del proyecto → *Propiedades del script* → `GITHUB_TOKEN` = el token.
+3. Ejecuta **`actualizar`** una vez (autoriza los permisos) y revisa el registro.
+4. Ejecuta **`crearDisparadorDiario`** una vez. Desde ahí corre solo todos los días.
+5. **GitHub Pages**: repo → Settings → Pages → *Deploy from a branch* → `main` → `/ (root)`.
 
-## Alcance de banca productiva
+## Alcance de banca productiva (`config/alcance.json`)
 
-Las reglas están en `config/alcance.json`:
 - Segmento del naming: `mic`, `pym`, `prd` en el nombre del journey.
 - Journeys antes del naming: palabras `micro`, `empresarios`, `emp`, `pymes`, `cmi`, `equipemos`, `siigo`, `negocio`, excluyendo los que tienen `per`, `pen`, `pensionados` o `personas`.
-- `incluir_journeys` / `excluir_journeys`: listas de nombres exactos para casos puntuales.
+- `incluir_journeys` / `excluir_journeys`: nombres exactos para casos puntuales.
+
+Apps Script lee estos archivos del repo en cada corrida: edítalos en GitHub y el cambio se aplica en la siguiente actualización.
 
 ## Métricas
 
 | Métrica | Fuente |
 |---|---|
-| WhatsApp envíos, entregas, lecturas, rebotes | Reporte diario (dato directo) |
-| Email envíos, entregas, rebotes (duros/blandos) | Reporte diario (dato directo) |
-| Email aperturas, clics únicos y bajas | Reporte diario (dato directo, acumulado a la fecha) |
-| Códigos de error WhatsApp | Reporte diario (una fila por motivo de fallo) |
+| WhatsApp envíos, entregas, lecturas, rebotes y motivo de fallo | Reporte diario (dato directo) |
+| Email envíos, entregas, rebotes, aperturas y clics únicos, bajas | Reporte diario (acumulado a la fecha del reporte) |
 
-## Correr localmente
+## Correr localmente (opcional)
 
 ```bash
 pip install -r requirements.txt
-python scripts/build_data.py carpeta_con_los_xlsx data/data.json
+python scripts/build_data.py carpeta_con_el_xlsx
 python -m http.server 8000   # abrir http://localhost:8000
 ```
 
-Tablero original: diseño del equipo CRO (Tablero Financiero V2.0).
-
-## Páginas
-
-| Página | Ruta | Alcance |
-|---|---|---|
-| Versión del equipo | `/` | Toda banca productiva, todo el año, filtros de mes y segmento |
-| Versión original del compañero | `/companero/` | Su HTML sin cambios, con los journeys de `config/companero.json`, datos al día |
+`scripts/build_data.py` produce exactamente lo mismo que `apps-script/Code.gs` (verificado contra el reporte del 10-dic-2026).
