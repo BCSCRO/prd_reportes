@@ -4,8 +4,13 @@ Tablero de rendimiento de medios directos (WhatsApp y Email) de Salesforce Marke
 
 | Página | Enlace | Alcance |
 |---|---|---|
-| Versión del equipo | https://bcscro.github.io/prd_reportes/ | Toda banca productiva, todo el año, filtros de mes y segmento |
-| Versión original del compañero | https://bcscro.github.io/prd_reportes/companero/ | Su HTML sin cambios, con los journeys de `config/companero.json` |
+| Versión del equipo | https://bcscro.github.io/prd_reportes/ | Diseño nuevo (Edición Clara). Toda banca productiva, todos los meses; segmento con `?seg=MIC` / `PYM` / `PRD` / `Legacy` |
+| Versión del compañero | https://bcscro.github.io/prd_reportes/companero/ | Diseño nuevo con sus journeys (`config/companero.json`) |
+| Clásica (respaldo) | https://bcscro.github.io/prd_reportes/companero-clasico/ | Primer HTML del compañero, sin cambios, con sus journeys |
+
+Las tres leen los mismos datos diarios. Las páginas del diseño nuevo se generan con
+`python scripts/build_v2.py templates/companero_v2_original.html index.html equipo` (o `companero/index.html companero`):
+separan el código de los datos y vuelven dinámicos los meses (el original los tenía fijos en noviembre y diciembre).
 
 > ⚠️ El repo y las páginas son públicos (GitHub gratuito). Contienen datos agregados de envíos, sin datos de clientes. Comparte los enlaces solo internamente.
 
