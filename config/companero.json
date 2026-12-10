@@ -1,9 +1,17 @@
 {
-  "_comentario": "Página original del compañero: mismos journeys (Journey ID) que él filtró en Salesforce, con la etiqueta corta que usaba. Agrega o quita IDs para cambiar el alcance de esa página.",
+  "_comentario": "Página original del compañero. Entra todo journey cuyo nombre cumpla 'patron_journey' (incluye versiones nuevas j19, j20...) más los IDs de 'journeys'. La etiqueta corta sale de 'journeys' por ID o, si no, de la primera palabra de 'etiquetas' presente en el nombre.",
+  "patron_journey": "^j\\d+_(mic|pym)_prof_tx_nbe_act",
+  "etiquetas": [["breb", "BREB"], ["pam", "PAM"], ["bau", "BAU"], ["pym", "PYM"]],
   "journeys": {
     "8B3B6E2A-3454-4F01-8D30-1ABF7742CEB4": "BREB",
     "5B9B520F-2DCC-43D6-A1F9-F3E810862E7C": "BAU",
     "46EE088E-4C92-4995-BD7E-A895DFADE104": "PYM",
-    "2A170EC1-CDD7-489F-9C88-A15B929CBEF4": "PAM"
+    "2A170EC1-CDD7-489F-9C88-A15B929CBEF4": "PAM",
+    "98A5ABC9-AC7C-40B0-AADA-CB46E2646EDC": "BAU",
+    "AA291039-D1EF-4D85-9540-82DC7F4FBF5E": "BAU",
+    "CCD81786-DEAD-4421-83A9-2E439E6F8191": "BREB",
+    "1758703E-A61C-4830-A28E-29EFC62F615F": "PAM",
+    "56550B80-906F-4103-BAFB-060D743F9426": "PYM",
+    "B77F0C61-EDEF-476A-8378-D549D448DF3C": "PYM"
   }
 }

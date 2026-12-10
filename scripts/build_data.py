@@ -123,13 +123,23 @@ def parse(df):
 
 def build_companero(rows, errors, info):
     """Mismo esquema de datos que usaba el HTML original (DATA / ERR)."""
-    ids = {k.upper(): v for k, v in COMP["journeys"].items()}
-    keep = lambda x: x["id"].upper() in ids
-    data = [{"j": ids[x["id"].upper()], "ch": x["ch"], "name": x["name"], "id": x["id"], "date": x["date"],
+    ids = {k.upper(): v for k, v in COMP.get("journeys", {}).items()}
+    patron = re.compile(COMP["patron_journey"], re.I) if COMP.get("patron_journey") else None
+
+    def etiqueta(x):
+        if x["id"].upper() in ids:
+            return ids[x["id"].upper()]
+        if not patron or not patron.search(x["j"]):
+            return None
+        t = tokens(x["j"])
+        return next((lab for tok, lab in COMP.get("etiquetas", []) if tok in t), x["j"])
+
+    keep = lambda x: etiqueta(x) is not None
+    data = [{"j": etiqueta(x), "ch": x["ch"], "name": x["name"], "id": x["id"], "date": x["date"],
              "activity": x["activity"], "subject": x["subject"], "s": x["s"], "d": x["d"], "o": x["o"],
              "c": x["c"], "u": x["u"], "b": x["b"], "f": x["f"] if x["ch"] == "WhatsApp" else 0, "ns": x["ns"]}
             for x in rows if keep(x) and (x["s"] or x["d"])]
-    err = [{"j": ids[e["id"].upper()], "id": e["id"], "name": e["name"], "date": e["date"], "code": e["code"],
+    err = [{"j": etiqueta(e), "id": e["id"], "name": e["name"], "date": e["date"], "code": e["code"],
             "reason": e["reason"], "b": e["b"], "f": e["f"], "ns": e["ns"]} for e in errors if keep(e) and e["code"] != "N/A"]
     out = ROOT / "data" / "companero.json"
     out.write_text(json.dumps({"meta": {"generado": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
