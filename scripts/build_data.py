@@ -53,18 +53,41 @@ def num(v):
         return 0.0
 
 
-def classify(journey):
-    if journey in CFG["excluir_journeys"]:
-        return None
-    t = tokens(journey)
+def seg_of(t):
     for tok, seg in CFG["segmentos_naming"].items():
-        if tok in t:
+        if any(x == tok or re.fullmatch(r"j?\d*" + tok, x) for x in t):
             return seg
-    if journey in CFG["incluir_journeys"]:
-        return "Legacy"
-    if any(x in t for x in CFG["excluir_si_contiene"]):
+    return None
+
+
+PRUEBAS = [re.compile(p, re.I) for p in CFG.get("excluir_pruebas", [])]
+
+
+def es_prueba(s):
+    return any(p.search(norm(s)) for p in PRUEBAS)
+
+
+def classify(x):
+    """Devuelve el segmento de banca productiva de una fila (journey + contenido) o None."""
+    j = x["j"]
+    if j in CFG["excluir_journeys"] or es_prueba(j) or es_prueba(x["name"]):
         return None
-    if any(x in t for x in CFG["palabras_legacy"]):
+    t = tokens(j)
+    s = seg_of(t)
+    if s:
+        return s
+    if j and j in CFG["incluir_journeys"]:
+        return "Legacy"
+    if any(e in t for e in CFG["excluir_si_contiene"]):
+        return None
+    for n in (x["name"], x["activity"]):
+        tc = tokens(n)
+        if any(e in tc for e in CFG["excluir_si_contiene"]):
+            return None
+        sc = seg_of(tc)
+        if sc:
+            return sc
+    if any(w in t for w in CFG["palabras_legacy"]):
         return "Legacy"
     return None
 
@@ -166,16 +189,18 @@ def main():
 
     team, skipped = [], set()
     for x in rows:
-        seg = classify(x["j"])
+        seg = classify(x)
         if not seg:
             skipped.add(x["j"]); continue
         if not (x["s"] or x["d"] or x["b"]):
             continue
         y = {k: v for k, v in x.items() if k != "jraw"}
         y["seg"] = seg
+        if not y["j"]:
+            y["j"] = "Sin nombre de journey"
         team.append(y)
     team_keys = {(x["id"], x["name"], x["date"]) for x in team}
-    team_err = [{k: v for k, v in e.items() if k != "jraw"} for e in errors
+    team_err = [{**{k: v for k, v in e.items() if k != "jraw"}, "j": e["j"] or "Sin nombre de journey"} for e in errors
                 if (e["id"], e["name"], e["date"]) in team_keys and e["code"] != "N/A"]
     team.sort(key=lambda r: (r["date"], r["j"], r["ch"], r["name"]), reverse=True)
 

@@ -5,20 +5,38 @@
 
 function procesar(values, alcance, comp, fmtDate, nombreArchivo, generado) {
   const isEmpty = v => v === null || v === undefined || v === '' || (typeof v === 'number' && isNaN(v));
-  const raw = v => isEmpty(v) ? '' : String(v);
+  const raw = v => isEmpty(v) || /^n\/a$/i.test(String(v).trim()) ? '' : String(v);
   const clean = v => { const s = raw(v).replace(/\s+/g, ' ').trim(); return /^n\/a$/i.test(s) ? '' : s; };
   const num = v => { const f = Number(v); return isEmpty(v) || isNaN(f) ? 0 : f; };
   const norm = s => String(s).normalize('NFKD').replace(/[^\x00-\x7f]/g, '').toLowerCase();
   const tokens = s => norm(s).split(/[^a-z0-9]+/).filter(Boolean);
   const asDate = v => v instanceof Date ? v : null;
 
-  function classify(j) {
+  function segOf(t) {
+    for (const tok in alcance.segmentos_naming) {
+      const re = new RegExp('^j?\\d*' + tok + '$');
+      if (t.some(x => x === tok || re.test(x))) return alcance.segmentos_naming[tok];
+    }
+    return null;
+  }
+  const pruebas = (alcance.excluir_pruebas || []).map(p => new RegExp(p, 'i'));
+  const esPrueba = s => pruebas.some(re => re.test(norm(s)));
+  function classify(x) {
+    const j = x.j;
     if (alcance.excluir_journeys.indexOf(j) >= 0) return null;
+    if (esPrueba(j) || esPrueba(x.name)) return null;
     const t = tokens(j);
-    for (const tok in alcance.segmentos_naming) if (t.indexOf(tok) >= 0) return alcance.segmentos_naming[tok];
-    if (alcance.incluir_journeys.indexOf(j) >= 0) return 'Legacy';
-    if (alcance.excluir_si_contiene.some(x => t.indexOf(x) >= 0)) return null;
-    if (alcance.palabras_legacy.some(x => t.indexOf(x) >= 0)) return 'Legacy';
+    const s = segOf(t);
+    if (s) return s;
+    if (j && alcance.incluir_journeys.indexOf(j) >= 0) return 'Legacy';
+    if (alcance.excluir_si_contiene.some(e => t.indexOf(e) >= 0)) return null;
+    for (const n of [x.name, x.activity]) {
+      const tc = tokens(n);
+      if (alcance.excluir_si_contiene.some(e => tc.indexOf(e) >= 0)) return null;
+      const sc = segOf(tc);
+      if (sc) return sc;
+    }
+    if (alcance.palabras_legacy.some(w => t.indexOf(w) >= 0)) return 'Legacy';
     return null;
   }
 
@@ -108,14 +126,14 @@ function procesar(values, alcance, comp, fmtDate, nombreArchivo, generado) {
   // Versión del equipo: banca productiva
   const skipped = new Set(), team = [];
   rows.forEach(x => {
-    const seg = classify(x.j);
+    const seg = classify(x);
     if (!seg) { skipped.add(x.j); return; }
     if (!(x.s || x.d || x.b)) return;
-    const y = Object.assign({}, x); delete y.jraw; y.seg = seg; team.push(y);
+    const y = Object.assign({}, x); delete y.jraw; y.seg = seg; if (!y.j) y.j = 'Sin nombre de journey'; team.push(y);
   });
   const keys = new Set(team.map(x => x.id + '\u0001' + x.name + '\u0001' + x.date));
   const teamErr = errors.filter(e => e.code !== 'N/A' && keys.has(e.id + '\u0001' + e.name + '\u0001' + e.date))
-    .map(e => { const y = Object.assign({}, e); delete y.jraw; return y; });
+    .map(e => { const y = Object.assign({}, e); delete y.jraw; if (!y.j) y.j = 'Sin nombre de journey'; return y; });
   const cmp = (a, b) => a < b ? -1 : a > b ? 1 : 0;
   team.sort((a, b) => cmp(b.date, a.date) || cmp(b.j, a.j) || cmp(b.ch, a.ch) || cmp(b.name, a.name));
   const dates = team.map(x => x.date).sort();

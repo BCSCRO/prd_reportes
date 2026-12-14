@@ -1,5 +1,5 @@
 {
-  "_comentario": "Reglas para decidir qué journeys son de Banca productiva. Se comparan contra las palabras del nombre del journey (separadas por _ - espacio). Edita y haz commit: el próximo proceso diario las aplica. El reporte principal ya trae errores de WhatsApp, aperturas/clics únicos y bajas.",
+  "_comentario": "Reglas para decidir qué journeys son de Banca productiva. 1) segmento del naming en el nombre del journey (mic, pym, prd; también pegado al número, ej. j19prd); 2) si el journey no trae segmento, se busca en el nombre del contenido o de la actividad (ej. j8_con_cad_hop_hoppam con contenido pym_hoprea → PYM); 3) palabras legacy. Se excluye lo que tenga per/pen/pensionados/personas y las pruebas (excluir_pruebas, sobre journey y contenido). Los envíos sin nombre de journey se agrupan como 'Sin nombre de journey'.",
   "segmentos_naming": {
     "mic": "MIC",
     "pym": "PYM",
@@ -27,5 +27,10 @@
   ],
   "incluir_journeys": [],
   "excluir_journeys": [],
-  "patron_reporte_principal": "Productiva Automatización reportes"
+  "patron_reporte_principal": "Productiva Automatización reportes",
+  "excluir_pruebas": [
+    "^nueva trayectoria",
+    "(^|[^a-z])pruebas?([^a-z]|$)",
+    "(^|[^a-z])test([^a-z]|$)"
+  ]
 }
