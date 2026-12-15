@@ -287,7 +287,9 @@ function amigables(rows,errs,NOM,CAT,modo,TEC){
   const friendlyN=(r,camp)=>{const k=r.ch+'|'+r.namet+'|'+r.jt;if(nName[k])return nName[k];const ov=(NOM.materiales||{})[r.namet];if(ov){nName[k]=ov;return ov}
     const tn=toks(r.namet),ta=toks(r.activity),all=[...tn.filter((x,i)=>!(i===0&&TRIBU[x])),...ta.filter((x,i)=>!(i===0&&TRIBU[x]))];
     let lab=null;for(const x of all){if(x!=='gen'&&x!=='nbe'&&x!=='bau'&&(CAMPX[x]||C[x])){lab=CAMPX[x]||C[x];break}}
-    if(!lab)for(const [code,l] of PROD){if(all.includes(code)){lab=l;break}}
+    const glued=all.map(x=>(x.match(/^(al|cad|cdt|crd|fics|seg|lib|tdc|td|prd)(ap|us|sol)$/)||[])[1]).filter(Boolean);
+    if(!lab)for(const [code,l] of PROD){if(all.includes(code)||glued.includes(code)){lab=l;break}}
+    if(lab&&lab!==camp&&all.includes('vf'))lab+=' venta en frío';
     if(!lab)lab=camp;
     if(r.ini!=='con'&&(all.includes('con')||all.some(x=>x.startsWith('conserv'))))lab+=' conservación';
     const sg=[...new Set(all.filter(x=>SEGL[x]).map(x=>SEGL[x]))].slice(0,2).join(' ');
