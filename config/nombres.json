@@ -1,0 +1,218 @@
+{
+ "_comentario": "Nombres amigables por journey, tomados del mapa de la operación. Clave = nombre técnico en minúsculas y sin espacios. campana: nombre que se muestra; iniciativa: adq / prof / con (manda sobre las reglas automáticas); audiencia: data extension. Los journeys que no estén aquí se traducen con config/catalogo.json (catálogo de la herramienta de naming).",
+ "journeys": {
+  "j18_mic_prof_tx_nbe_act_bau_181126": {
+   "campana": "NBE BAU",
+   "iniciativa": "prof",
+   "audiencia": "Empresarios Prioridad 1",
+   "tecnico": "j18_mic_prof_tx_nbe_act_bau_181126"
+  },
+  "j18_mic_prof_tx_nbe_act_breb_211126": {
+   "campana": "NBE Bre-B",
+   "iniciativa": "prof",
+   "audiencia": "Empresarios Empresas BreB",
+   "tecnico": "j18_mic_prof_tx_nbe_act_breb_211126"
+  },
+  "j18_mic_prof_tx_nbe_act_pam_181126": {
+   "campana": "NBE Premio Amigo",
+   "iniciativa": "prof",
+   "audiencia": "Empresarios Prioridad 2",
+   "tecnico": "j18_mic_prof_tx_nbe_act_pam_181126"
+  },
+  "j18_pym_prof_tx_nbe_act_191126": {
+   "campana": "Pymes Bre-B Empresas",
+   "iniciativa": "prof",
+   "audiencia": "Empresas",
+   "tecnico": "j18_pym_prof_tx_nbe_act_191126"
+  },
+  "j19_mic_prof_tx_nbe_act_bau_031226": {
+   "campana": "NBE BAU",
+   "iniciativa": "prof",
+   "audiencia": "Empresarios Prioridad 1",
+   "tecnico": "j19_mic_prof_tx_nbe_act_ bau_031226"
+  },
+  "j19_mic_prof_tx_nbe_act_bau_261126": {
+   "campana": "NBE BAU",
+   "iniciativa": "prof",
+   "audiencia": "Empresarios Prioridad 1",
+   "tecnico": "j19_mic_prof_tx_nbe_act_bau_261126"
+  },
+  "j19_mic_prof_tx_nbe_act_bau_271126": {
+   "campana": "NBE BAU",
+   "iniciativa": "prof",
+   "audiencia": "",
+   "tecnico": "j19_mic_prof_tx_nbe_act_ bau_271126"
+  },
+  "j19_mic_prof_tx_nbe_act_breb_031226": {
+   "campana": "NBE Bre-B",
+   "iniciativa": "prof",
+   "audiencia": "Empresarios Prioridad 1",
+   "tecnico": "j19_mic_prof_tx_nbe_act_ breb_031226"
+  },
+  "j19_mic_prof_tx_nbe_act_pam_031226": {
+   "campana": "NBE Premio Amigo",
+   "iniciativa": "prof",
+   "audiencia": "Empresarios Prioridad 2",
+   "tecnico": "j19_mic_prof_tx_nbe_act_ pam_031226"
+  },
+  "j19_pym_prof_tx_nbe_act_191126": {
+   "campana": "Pymes Bre-B Empresas",
+   "iniciativa": "prof",
+   "audiencia": "Empresas",
+   "tecnico": "j19_pym_prof_tx_nbe_act_191126"
+  },
+  "j1_mic_prof_td-us_gen_visa_241126": {
+   "campana": "Visa Empresarios",
+   "iniciativa": "prof",
+   "audiencia": "Empresarios Prioridad 1",
+   "tecnico": "j1_mic_prof_td-us_gen_visa_241126"
+  },
+  "j1_pym_prof_gen-gan_gen_cmipy_031226": {
+   "campana": "Bonos CMI Pymes",
+   "iniciativa": "prof",
+   "audiencia": "Pymes / BreB Empresas",
+   "tecnico": "j1_pym_prof_gen-gan_gen_cmipy_031226"
+  },
+  "j1_tx_negocioamigo_inactivos_011026": {
+   "campana": "Negocio Amigo conservación",
+   "iniciativa": "con",
+   "audiencia": "Conservados",
+   "tecnico": "J1_tx_negocioamigo_inactivos_011026"
+  },
+  "j20_mic_prof_tx_nbe_act_bau_101226": {
+   "campana": "NBE BAU",
+   "iniciativa": "prof",
+   "audiencia": "Empresarios Prioridad 1",
+   "tecnico": "j20_mic_prof_tx_nbe_act_ bau_101226"
+  },
+  "j20_mic_prof_tx_nbe_act_pam_101226": {
+   "campana": "NBE Premio Amigo",
+   "iniciativa": "prof",
+   "audiencia": "Empresarios Prioridad 2",
+   "tecnico": "j20_mic_prof_tx_nbe_act_ pam_101226"
+  },
+  "j2_mic_prof_td-us_gen_visa_041226": {
+   "campana": "Visa Empresarios",
+   "iniciativa": "prof",
+   "audiencia": "",
+   "tecnico": "j2_mic_prof_td-us_gen_visa_041226"
+  },
+  "j2_pym_prof_gen-gan_gen_cmipy_101226": {
+   "campana": "Bonos CMI Pymes",
+   "iniciativa": "prof",
+   "audiencia": "Pymes / BreB Empresas",
+   "tecnico": "j2_pym_prof_gen-gan_gen_cmipy_101226"
+  },
+  "j4_tx_negocioamigo_160926": {
+   "campana": "Negocio Amigo",
+   "iniciativa": "prof",
+   "audiencia": "Profundización",
+   "tecnico": "J4_tx_negocioamigo_160926"
+  },
+  "j5__con_cad_hop_hoppam_112026": {
+   "campana": "Hola perdido Premio Amigo",
+   "iniciativa": "con",
+   "audiencia": "Conservados",
+   "tecnico": "j5__con_cad_hop_hoppam_112026"
+  },
+  "j5_tx_negocioamigo_091026": {
+   "campana": "Negocio Amigo",
+   "iniciativa": "prof",
+   "audiencia": "Profundización",
+   "tecnico": "J5_tx_negocioamigo_091026"
+  },
+  "j61_prd_preoferta_retanqueo_md_201126": {
+   "campana": "PRD Retanqueo",
+   "iniciativa": "prof",
+   "audiencia": "dc prd preofertas retanqueo 112026",
+   "tecnico": "j61_prd_preoferta_retanqueo_md_201126"
+  },
+  "j62_prd_preoferta_nuevo_md_201126": {
+   "campana": "PRD nuevo",
+   "iniciativa": "adq",
+   "audiencia": "dc prd preofertas nuevo 112026",
+   "tecnico": "j62_prd_preoferta_nuevo_md_201126"
+  },
+  "j63_prd_preoferta_compra_de_cartera_md_201126": {
+   "campana": "PRD compra de cartera",
+   "iniciativa": "prof",
+   "audiencia": "dc prd preofertas ",
+   "tecnico": "j63_prd_preoferta_compra_de_cartera_md_201126"
+  },
+  "j6_con_cad_hop_hoppam_112026": {
+   "campana": "Hola perdido Premio Amigo",
+   "iniciativa": "con",
+   "audiencia": "Conservados",
+   "tecnico": "j6_con_cad_hop_hoppam_112026"
+  },
+  "j7_con_cad_hop_hoppam_271126": {
+   "campana": "Hola perdido Premio Amigo",
+   "iniciativa": "con",
+   "audiencia": "Conservados",
+   "tecnico": "j7_con_cad_hop_hoppam_271126"
+  },
+  "j8_con_cad_hop_hoppam_031226": {
+   "campana": "Hola perdido Premio Amigo",
+   "iniciativa": "con",
+   "audiencia": "Conservados",
+   "tecnico": "j8_con_cad_hop_hoppam_031226"
+  },
+  "j9_con_cad_hop_hoppam_111226": {
+   "campana": "Hola perdido Premio Amigo",
+   "iniciativa": "con",
+   "audiencia": "Conservados",
+   "tecnico": "j9_con_cad_hop_hoppam_111226"
+  }
+ },
+ "campanas": {
+  "con_cad_hop_hoppam": {
+   "campana": "Hola perdido Premio Amigo",
+   "iniciativa": "con"
+  },
+  "mic_prof_td-us_gen_visa": {
+   "campana": "Visa Empresarios",
+   "iniciativa": "prof"
+  },
+  "mic_prof_tx_nbe_act_bau": {
+   "campana": "NBE BAU",
+   "iniciativa": "prof"
+  },
+  "mic_prof_tx_nbe_act_breb": {
+   "campana": "NBE Bre-B",
+   "iniciativa": "prof"
+  },
+  "mic_prof_tx_nbe_act_pam": {
+   "campana": "NBE Premio Amigo",
+   "iniciativa": "prof"
+  },
+  "prd_preoferta_compra_de_cartera_md": {
+   "campana": "PRD compra de cartera",
+   "iniciativa": "prof"
+  },
+  "prd_preoferta_nuevo_md": {
+   "campana": "PRD nuevo",
+   "iniciativa": "adq"
+  },
+  "prd_preoferta_retanqueo_md": {
+   "campana": "PRD Retanqueo",
+   "iniciativa": "prof"
+  },
+  "pym_prof_gen-gan_gen_cmipy": {
+   "campana": "Bonos CMI Pymes",
+   "iniciativa": "prof"
+  },
+  "pym_prof_tx_nbe_act": {
+   "campana": "Pymes Bre-B Empresas",
+   "iniciativa": "prof"
+  },
+  "tx_negocioamigo": {
+   "campana": "Negocio Amigo",
+   "iniciativa": "prof"
+  },
+  "tx_negocioamigo_inactivos": {
+   "campana": "Negocio Amigo conservación",
+   "iniciativa": "con"
+  }
+ },
+ "materiales": {}
+}

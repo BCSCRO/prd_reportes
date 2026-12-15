@@ -1,0 +1,138 @@
+{
+ "tribu": {
+  "per": "Personas",
+  "pen": "Pensionados",
+  "mic": "Microempresarios",
+  "pym": "PyME"
+ },
+ "linea": {
+  "adq": "Adquisición",
+  "con": "Conservación",
+  "rea": "Reactivación",
+  "prof": "Profundización",
+  "fid": "Fidelización",
+  "onb": "Onboarding",
+  "cmi": "CMI",
+  "otr": "Otras campañas",
+  "tx": "Transaccionalidad"
+ },
+ "producto": {
+  "gen": "General (sin producto)",
+  "cad": "Cuentamiga",
+  "alc": "Alcancía",
+  "tdc": "Tarjeta de crédito",
+  "td": "Tarjeta débito",
+  "crd": "Crédito libre inversión",
+  "viv": "Vivienda",
+  "lbr": "Libranza",
+  "mic": "Microcrédito",
+  "rem": "Remesas",
+  "fics": "FICS",
+  "cdt": "CDT",
+  "seg": "Seguros",
+  "cmb": "Combo (varios productos)"
+ },
+ "campana": {
+  "gen": "General",
+  "onb": "Onboarding",
+  "bau": "BAU",
+  "breb": "Bre-B",
+  "visa": "Visa",
+  "tyg": "Transa y gana",
+  "pam": "Premio amigo",
+  "pamnc": "Premio Amigo no cumple",
+  "mcd": "Mastercard",
+  "nbe": "Siguiente mejor experiencia",
+  "etn": "Equipemos tu negocio",
+  "mpa": "Mi Pago Amigo",
+  "nga": "Negocio Amigo",
+  "alc": "Apertura Alcancía",
+  "siigo": "SIIGO",
+  "hop": "Hola perdido",
+  "xpay": "XPay",
+  "col": "Colmena",
+  "simp": "Simplifica",
+  "tsn": "Traiga su nómina",
+  "tsp": "Traiga su pensión",
+  "prim": "Primas (Seguros o CDT, según el producto)",
+  "bf": "Bienestar Financiero",
+  "ctg": "Contingencia",
+  "cmipy": "CMI PYMES",
+  "cmipe": "CMI Pensionados",
+  "csem": "Capital Semilla",
+  "ofi": "Oficinas",
+  "sisbcs": "Sismo Banco",
+  "sisfgs": "Sismo Fundación"
+ },
+ "tipo_base": {
+  "gen": "General",
+  "pa": "Preaprobados",
+  "pasal": "Preaprobados asalariados",
+  "po": "Preoferta",
+  "vf": "Venta en frío",
+  "part": "Preaprobados retanqueo",
+  "pocdc": "Preoferta compra de cartera",
+  "cdc": "Compra de cartera",
+  "ces": "Cesión hipotecaria",
+  "hip": "Hipotecario",
+  "mej": "Mejoramiento de vivienda",
+  "ren": "Renovación",
+  "ven": "Vencimiento",
+  "rei": "Reinversión",
+  "act": "Activos",
+  "ina": "Inactivos",
+  "ofi": "Oficinas"
+ },
+ "subcontenido": {
+  "gen": "General",
+  "breb": "Bre-B",
+  "visatd": "Visa Débito",
+  "visatdc": "Visa TDC",
+  "pam": "Premio Amigo",
+  "pamnc": "Premio Amigo no cumple",
+  "etn": "Equipemos tu negocio",
+  "tyg": "Transa y gana",
+  "xpay": "XPay",
+  "primcdt": "Primas CDT",
+  "primseg": "Primas Seguro",
+  "nga": "Negocio Amigo",
+  "mej": "Mejoramiento de vivienda"
+ },
+ "breb": {
+  "nuevos": "Los Nuevos",
+  "perdidos": "Los Perdidos",
+  "sinllave": "Los Sin Llave",
+  "nequilovers": "Nequi Lovers",
+  "tradicionales": "Tradicionales"
+ },
+ "visa": {
+  "inactivos": "Inactivos",
+  "aprendices": "Aprendices",
+  "frecuentes": "Frecuentes"
+ },
+ "xpay": {
+  "and": "Android",
+  "ios": "iOS"
+ },
+ "siempre": {
+  "ayviv": "Ayuda vivienda"
+ },
+ "sis": {
+  "alivcob": "Alivios cobranzas",
+  "dctasa": "Crédito tasa descuento"
+ },
+ "accion": {
+  "gen": "General / informativo",
+  "ap": "Apertura",
+  "us": "Uso",
+  "ac": "Activación",
+  "sol": "Solicitud / colocación",
+  "cdc": "Compra de cartera",
+  "ben": "Beneficios",
+  "gan": "Ganadores",
+  "ref": "Referidos"
+ },
+ "accionSoloJourney": {
+  "rea": "Reactivación"
+ }
+}
