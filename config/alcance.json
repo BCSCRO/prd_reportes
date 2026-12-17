@@ -32,6 +32,7 @@
   "excluir_pruebas": [
     "^nueva trayectoria",
     "(^|[^a-z])pruebas?([^a-z]|$)",
-    "(^|[^a-z])test([^a-z]|$)"
-  ]
+    "(^|[^a-z])test"
+  ],
+  "pruebas_max_envios": 100
 }

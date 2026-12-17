@@ -70,7 +70,10 @@ def es_prueba(s):
 def classify(x):
     """Devuelve el segmento de banca productiva de una fila (journey + contenido) o None."""
     j = x["j"]
-    if j in CFG["excluir_journeys"] or es_prueba(j) or es_prueba(x["name"]):
+    if j in CFG["excluir_journeys"]:
+        return None
+    # Pruebas internas: nombre de prueba/test y poco volumen. Los tests A/B reales (con volumen) sí entran.
+    if (es_prueba(j) or es_prueba(x["name"])) and x["s"] < CFG.get("pruebas_max_envios", 100):
         return None
     t = tokens(j)
     s = seg_of(t)

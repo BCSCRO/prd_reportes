@@ -214,5 +214,52 @@
    "iniciativa": "con"
   }
  },
- "materiales": {}
+ "materiales": {},
+ "pruebas": [
+  {
+   "_ayuda": "Una entrada por prueba A/B. 'piezas' son textos que deben aparecer en el nombre técnico de la pieza de test (sin importar mayúsculas). 'control' describe la versión de siempre y 'test' la nueva. Para pruebas que cambian de canal, usa tipo 'canal' y 'comparaciones' con la pieza y el journey (parte del nombre técnico) del test y del control."
+  },
+  {
+   "nombre": "NBE Premio Amigo · canal y creativo",
+   "piezas": [
+    "mic_prof_pam_whastapp_1_testpng"
+   ],
+   "proposito": "Probar si enviar por WhatsApp con un creativo específico para empresarios supera al envío anterior por email con creativo genérico, con un público del mismo tamaño.",
+   "control": "Email · creativo genérico (envío anterior)",
+   "test": "WhatsApp · creativo específico empresarios",
+   "tipo": "canal",
+   "comparaciones": [
+    {
+     "test": {
+      "journey": "j20_mic_prof_tx_nbe_act_ pam",
+      "pieza": "mic_prof_pam_whastapp_1_testpng",
+      "id": "6325a064-6898-4fae-87e1-60b0e6e389c4"
+     },
+     "control": {
+      "journey": "j19_mic_prof_tx_nbe_act_ pam",
+      "pieza": "mic_prof_pam_email_1",
+      "id": "1758703e-a61c-4830-a28e-29efc62f615f"
+     }
+    }
+   ]
+  },
+  {
+   "nombre": "NBE Bre-B Nequilovers · posición del CTA",
+   "piezas": [
+    "mic_prof_breb-us_nequilovers_email_1_test"
+   ],
+   "proposito": "Probar si poner el CTA más arriba (primer scroll) funciona mejor que ponerlo abajo.",
+   "control": "CTA abajo",
+   "test": "CTA arriba (primer scroll)"
+  },
+  {
+   "nombre": "Hola perdido · premio",
+   "piezas": [
+    "pym_hoprea_whatsapp1_test"
+   ],
+   "proposito": "Probar si mostrar el premio en el creativo funciona mejor que mencionarlo solo en el copy.",
+   "control": "Premio solo en el copy",
+   "test": "Premio en el creativo"
+  }
+ ]
 }

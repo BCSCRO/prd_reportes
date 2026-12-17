@@ -104,6 +104,12 @@ def main():
                         for fam, c in sorted(etiquetas.items())},
            "materiales": {}}
     out = ROOT / "config" / "nombres.json"
+    # Conserva lo que se mantiene a mano en el archivo (materiales y descripción de pruebas A/B)
+    if out.exists():
+        prev = json.loads(out.read_text(encoding="utf-8"))
+        for k in ("materiales", "pruebas"):
+            if prev.get(k):
+                doc[k] = prev[k]
     out.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
     for k, v in salida.items():
         print(f"{v['iniciativa']:5} {v['campana']:28} {v['audiencia'][:26]:26} {v['tecnico']}")
