@@ -24,6 +24,8 @@ function procesar(values, alcance, comp, fmtDate, nombreArchivo, generado) {
   function classify(x) {
     const j = x.j;
     if (alcance.excluir_journeys.indexOf(j) >= 0) return null;
+    const forz = alcance.segmento_forzado || {};
+    if (j && typeof forz[j] === 'string') return forz[j];
     // Pruebas internas: nombre de prueba/test y poco volumen. Los tests A/B reales (con volumen) sí entran.
     if ((esPrueba(j) || esPrueba(x.name)) && x.s < (alcance.pruebas_max_envios || 100)) return null;
     const t = tokens(j);

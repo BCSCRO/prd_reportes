@@ -40,6 +40,7 @@ separan el código de los datos y vuelven dinámicos los meses (el original los 
 - Segmento del naming: `mic`, `pym`, `prd` en el nombre del journey.
 - Journeys antes del naming: palabras `micro`, `empresarios`, `emp`, `pymes`, `cmi`, `equipemos`, `siigo`, `negocio`, excluyendo los que tienen `per`, `pen`, `pensionados` o `personas`.
 - `incluir_journeys` / `excluir_journeys`: nombres exactos para casos puntuales.
+- `segmento_forzado`: journey exacto → segmento (MIC/PYM/PRD), manda sobre el naming. Ej.: Hola perdido j8/j9 (contenidos `pym_hoprea`) son MIC.
 
 Apps Script lee estos archivos del repo en cada corrida: edítalos en GitHub y el cambio se aplica en la siguiente actualización.
 

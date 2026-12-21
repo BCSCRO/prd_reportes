@@ -28,6 +28,11 @@
   ],
   "incluir_journeys": [],
   "excluir_journeys": [],
+  "segmento_forzado": {
+    "_comentario": "Journey exacto → segmento, manda sobre el naming. Hola perdido dic-2026: los contenidos pym_hoprea son de microempresarios.",
+    "j8_con_cad_hop_hoppam_031226": "MIC",
+    "j9_con_cad_hop_hoppam_111226": "MIC"
+  },
   "patron_reporte_principal": "Productiva Automatización reportes",
   "excluir_pruebas": [
     "^nueva trayectoria",

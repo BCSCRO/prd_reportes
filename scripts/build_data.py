@@ -72,6 +72,9 @@ def classify(x):
     j = x["j"]
     if j in CFG["excluir_journeys"]:
         return None
+    forz = CFG.get("segmento_forzado", {})
+    if j and isinstance(forz.get(j), str):
+        return forz[j]
     # Pruebas internas: nombre de prueba/test y poco volumen. Los tests A/B reales (con volumen) sí entran.
     if (es_prueba(j) or es_prueba(x["name"])) and x["s"] < CFG.get("pruebas_max_envios", 100):
         return None
