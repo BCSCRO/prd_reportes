@@ -366,6 +366,7 @@ function amigables(rows,errs,NOM,CAT,modo,TEC){window.ABMODO=TEC?'tec':modo;wind
   const SEGL={tradicionales:'Tradicionales',sinllave:'Sin llave',perdidos:'Perdidos',nequilovers:'Nequilovers',nuevos:'Nuevos',receptores:'Receptores',inactivos:'Inactivos',aprendices:'Aprendices',frecuentes:'Frecuentes',ios:'iOS',and:'Android',referidos:'Referidos',antiguo:'Antiguos',nuevo:'Nuevo',pasivo:'Pasivo',activo:'Activo',alivcob:'Alivios cobranzas',dctasa:'Tasa descuento',ncint:'No cobro de intereses',ampl:'Ampliación plazo crédito',aliv50:'Alivio 50% cuota',ayviv:'Ayuda vivienda'};
   const segPairs=[['nequilovers','Nequilovers'],['sinllave','Sin llave'],['tradicionales','Tradicionales'],['perdidos','Perdidos'],['nuevos','Nuevos'],['receptores','Receptores']];
   const campFix=(c,j)=>{const t=keyJ(j);if(/^j\d+_pym_prof_tx_nbe_act/.test(t))return 'NBE Pymes';if(!/prd|mic/.test(t))return c;if(/preofert|_po_/.test(t))return 'MIC Preoferta'+(/retanq/.test(t)?' retanqueo':/nuevo/.test(t)?' nuevo':/compra/.test(t)?' compra de cartera':/cesion/.test(t)?' cesión':'');if(/preaprob|_pa_|_part_/.test(t))return 'MIC Preaprobados'+(/retanq|_part_/.test(t)?' retanqueo':/nuevo/.test(t)?' nuevo':'');return c};
+  const vfFix=(c,j,mapped)=>!mapped&&toks(j).includes('vf')&&!/venta en fr/i.test(c)?c+' venta en frío':c;
   const isPre=j=>{const t=keyJ(j);return /prd|mic/.test(t)&&/preofert|preaprob|_po_|_pa_|_part_/.test(t)};
   const ruleIni=r=>{const j=nm(r.j),t=j.split(/[^a-z0-9]+/),txt=nm(r.subject)+' '+nm(r.name);if(t.includes('con')||t.includes('hop')||j.includes('conservacion')||/hola[^a-z0-9]*perdid/.test(txt))return 'con';if(t.includes('adq')||t.includes('onb')||j.includes('onboarding'))return 'adq';return 'prof'};
   const mapJ=j=>(NOM.journeys||{})[keyJ(j)]||null,mapF=j=>(NOM.campanas||{})[famJ(j)]||null;
@@ -378,7 +379,7 @@ function amigables(rows,errs,NOM,CAT,modo,TEC){window.ABMODO=TEC?'tec':modo;wind
   window.FAMMAP={};window.SEGMAP={};window.TECH={};
   if(TEC)return {rows,errs};
   const jName={},used={},nName={},usedN={},nMC={};
-  const friendlyJ=j=>{if(jName[j])return jName[j];const mj=mapJ(j),mf=mapF(j),camp=campFix((mj&&mj.campana)||(mf&&mf.campana)||autoCamp(j),j);let lab=[camp,version(j),mes(j,firstDates[j])].filter(Boolean).join(' · ');if(used[lab]&&used[lab]!==j)lab+=' · '+(keyJ(j).match(/\d{6,8}$/)||[''])[0];used[lab]=j;jName[j]=lab;window.FAMMAP[lab]=camp;window.TECH[lab]=j;return lab};
+  const friendlyJ=j=>{if(jName[j])return jName[j];const mj=mapJ(j),mf=mapF(j),camp=vfFix(campFix((mj&&mj.campana)||(mf&&mf.campana)||autoCamp(j),j),j,!!(mj||mf));let lab=[camp,version(j),mes(j,firstDates[j])].filter(Boolean).join(' · ');if(used[lab]&&used[lab]!==j)lab+=' · '+(keyJ(j).match(/\d{6,8}$/)||[''])[0];used[lab]=j;jName[j]=lab;window.FAMMAP[lab]=camp;window.TECH[lab]=j;return lab};
   const friendlyN=(r,camp)=>{const k=r.ch+'|'+r.namet+'|'+r.jt;if(nName[k])return nName[k];const ov=(NOM.materiales||{})[r.namet];if(ov){nName[k]=ov;return ov}
     const tn=toks(r.namet),ta=toks(r.activity),all=[...tn.filter((x,i)=>!(i===0&&TRIBU[x])),...ta.filter((x,i)=>!(i===0&&TRIBU[x]))];
     let lab=null;for(const x of all){if(x!=='gen'&&x!=='nbe'&&x!=='bau'&&(CAMPX[x]||C[x])){lab=CAMPX[x]||C[x];break}}

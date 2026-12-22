@@ -62,7 +62,9 @@
   "csem": "Capital Semilla",
   "ofi": "Oficinas",
   "sisbcs": "Sismo Banco",
-  "sisfgs": "Sismo Fundación"
+  "sisfgs": "Sismo Fundación",
+  "ccc": "Cámara de Comercio de Cali",
+  "rcp": "Recap"
  },
  "tipo_base": {
   "gen": "General",
@@ -130,7 +132,8 @@
   "cdc": "Compra de cartera",
   "ben": "Beneficios",
   "gan": "Ganadores",
-  "ref": "Referidos"
+  "ref": "Referidos",
+  "rea": "Reactivación"
  },
  "accionSoloJourney": {
   "rea": "Reactivación"
