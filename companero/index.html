@@ -93,7 +93,7 @@ document.addEventListener('click',e=>{const d=document.querySelector('details[da
 function aok(nm){return !ASET.length||ASET.includes(nm)}
 function alabel(){return !ASET.length?'Todos los contenidos':ASET.length===1?ASET[0]:ASET.length+' contenidos'}
 function bH(x,v,k){const b=benchFor(benchBase(x),x.ch,k);return b&&v!=null?{__h:heat(v,b)}:pct(v)}
-function bv(v,p,ch,k,base){const b=p?benchFor(base,ch,k):null;return b&&v!=null?heat(v,b):val(v,p)}
+function bv(v,p,ch,k,base){const b=p?benchFor(base,ch,k):null;return b&&v!=null?heat(v,b):(v==null?'Sin datos':p?pct(v):n(v))}
 function bcol(v,b,def){const st=benchState(v,b);return st?{low:'#e0a526',ok:'#2e9e6b',high:'#176b50'}[st]:def}
 function mixBase(rs){const bb=[...new Set(rs.map(r=>benchBase(r)))];return bb.length===1?bb[0]:'act'}
 /* Pruebas A/B: detecta piezas marcadas como test/prueba y las compara con su pieza de control */
